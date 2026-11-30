@@ -176,7 +176,7 @@ tsd_fixed_changepoints(tsd_size_t num_counts, const double *counts, int64_t epoc
     }
     num_e = (tsd_size_t) epochs + 1;
     cumulative = malloc((num_counts + 1) * sizeof(*cumulative));
-    e = malloc(num_e * sizeof(*e));
+    e = calloc(num_e, sizeof(*e));
     if (cumulative == NULL || e == NULL) {
         ret = tsd_trace_error(TSD_ERR_NO_MEMORY);
         goto out;
