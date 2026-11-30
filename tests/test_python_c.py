@@ -813,6 +813,13 @@ class TestMutationalTimescale:
         with raises_library_error(ERR_NONPOSITIVE_INTERVALS):
             _tsdate.mutational_timescale(**kwargs)
 
+    def test_too_many_intervals(self):
+        # the size of the breakpoints overflows
+        kwargs = mutational_timescale_kwargs()
+        kwargs["max_intervals"] = 2**62
+        with pytest.raises(MemoryError):
+            _tsdate.mutational_timescale(**kwargs)
+
     def test_zero_edge_span(self):
         kwargs = mutational_timescale_kwargs()
         kwargs["edges_likelihood"] = np.zeros((TS.num_edges, 2))
