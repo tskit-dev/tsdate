@@ -32,6 +32,10 @@ In development
   `tsdate.phasing.reallocate_unphased` returns the reallocated likelihoods instead
   of updating its first argument.
 
+- `tsdate.rescaling.rescale_tree_sequence`, which rescales the node and mutation
+  times of a dated tree sequence with a mutational clock, is now part of the
+  documented API.
+
 **Bugfixes**
 
 - Removed an assertion in `split_disjoint_nodes` that is not guarenteed
