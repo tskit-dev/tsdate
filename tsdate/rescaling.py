@@ -125,14 +125,24 @@ def rescale_tree_sequence(
     matches the expected number of mutations on a path from leaf to root, where
     the expectation is taken over all paths and bases in the sequence.
 
-    :param tskit.TreeSequence ts: the tree sequence to rescale
-    :param float mutation_rate: the per-base mutation rate
+    The node ages of ``ts`` are the starting point, so it must already be dated.
+    The topology is unchanged. Each mutation is placed halfway between the
+    rescaled ages of the nodes above and below it (a mutation above a root is
+    placed at the age of the root). Node and mutation metadata are copied
+    unchanged, so any estimates of age in them are not rescaled.
+
+    :param tskit.TreeSequence ts: the tree sequence to rescale, with all samples
+        at time zero
+    :param float mutation_rate: the per-base mutation rate, per unit of time of
+        ``ts``
     :param int num_intervals: the number of time intervals for which
         to estimate a separate time rescaling parameter
     :param int num_iterations: the number of iterations to repeat rescaling
     :param bool match_segregating_sites: if True, match the total number of
         mutations rather than the average number of differences from the ancestral
         state
+    :return: A copy of ``ts`` with rescaled node and mutation times.
+    :rtype: tskit.TreeSequence
     """
     samples = list(ts.samples())
     if not np.all(ts.nodes_time[samples] == 0.0):
