@@ -111,7 +111,7 @@ def piecewise_scale_point_estimate(
     )
 
 
-# standalone API for rescaling (TODO: needs testing)
+# standalone API for rescaling
 def rescale_tree_sequence(
     ts,
     mutation_rate,
@@ -133,7 +133,6 @@ def rescale_tree_sequence(
     :param bool match_segregating_sites: if True, match the total number of
         mutations rather than the average number of differences from the ancestral
         state
-    :param bool progress: if True, show a progress bar
     """
     samples = list(ts.samples())
     if not np.all(ts.nodes_time[samples] == 0.0):
@@ -153,7 +152,7 @@ def rescale_tree_sequence(
         original_breaks, rescaled_breaks = mutational_timescale(
             nodes_time=nodes_time,
             edges_likelihood=mutations_span,
-            nodes_fixed=constraints,
+            nodes_fixed=fixed_nodes,
             edges_parent=ts.edges_parent,
             edges_child=ts.edges_child,
             max_intervals=num_intervals,

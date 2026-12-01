@@ -39,6 +39,7 @@ from tsdate.rescaling import (
     mutational_area,
     piecewise_scale_point_estimate,
     piecewise_scale_posterior,
+    rescale_tree_sequence,
 )
 
 
@@ -251,3 +252,51 @@ class TestCountMutations:
     def test_count_mutations_with_accessible(self, inferred_ts):
         # TODO
         return
+
+
+@pytest.fixture(scope="module")
+def simulated_ts():
+    ts = msprime.sim_ancestry(
+        20,
+        population_size=1e4,
+        recombination_rate=1e-8,
+        sequence_length=1e6,
+        random_seed=2,
+    )
+    return msprime.sim_mutations(ts, rate=1e-8, random_seed=2)
+
+
+class TestRescaleTreeSequence:
+    @pytest.mark.parametrize("match_segregating_sites", [False, True])
+    def test_rescaled(self, simulated_ts, match_segregating_sites):
+        ts = simulated_ts
+        rescaled = rescale_tree_sequence(
+            ts, 1e-8, match_segregating_sites=match_segregating_sites
+        )
+        assert rescaled.num_nodes == ts.num_nodes
+        assert rescaled.num_edges == ts.num_edges
+        assert rescaled.num_mutations == ts.num_mutations
+        samples = ts.samples()
+        internal = np.flatnonzero(ts.nodes_time > 0)
+        np.testing.assert_array_equal(rescaled.nodes_time[samples], 0.0)
+        assert np.all(rescaled.nodes_time[internal] != ts.nodes_time[internal])
+
+    @pytest.mark.parametrize("match_segregating_sites", [False, True])
+    def test_true_ages_nearly_unchanged(self, simulated_ts, match_segregating_sites):
+        # the simulated ages already match the mutational clock
+        ts = simulated_ts
+        rescaled = rescale_tree_sequence(
+            ts, 1e-8, match_segregating_sites=match_segregating_sites
+        )
+        internal = np.flatnonzero(ts.nodes_time > 0)
+        ratio = rescaled.nodes_time[internal] / ts.nodes_time[internal]
+        assert np.median(ratio) == pytest.approx(1.0, abs=0.1)
+
+    def test_ancient_samples(self):
+        samples = [msprime.SampleSet(2, time=0), msprime.SampleSet(2, time=100)]
+        ts = msprime.sim_ancestry(
+            samples, population_size=1e4, sequence_length=1e4, random_seed=1
+        )
+        ts = msprime.sim_mutations(ts, rate=1e-8, random_seed=1)
+        with pytest.raises(ValueError, match="ancient samples"):
+            rescale_tree_sequence(ts, 1e-8)
