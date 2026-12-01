@@ -69,6 +69,12 @@ are not intended to be instantiated directly.
 .. autofunction:: tsdate.util.split_disjoint_nodes
 ```
 
+## Rescaling Tree Sequences
+
+```{eval-rst}
+.. autofunction:: tsdate.rescaling.rescale_tree_sequence
+```
+
 # Functions for Inferring Tree Sequences with Historical Samples
 
 ```{eval-rst}
